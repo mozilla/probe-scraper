@@ -929,6 +929,7 @@ applications:
       - firefox-ios/Client/Glean/probes/autofill.passwords.yaml
       - firefox-ios/Client/Glean/probes/broken_site_report.interactions.yaml
       - firefox-ios/Client/Glean/probes/broken_site_report.yaml
+      - firefox-ios/Client/Glean/probes/browser_data_transfer.import.yaml
       - firefox-ios/Client/Glean/probes/google_lens.yaml
       - firefox-ios/Client/Glean/probes/history.yaml
       - firefox-ios/Client/Glean/probes/homepage.shortcuts_library.yaml
@@ -2366,6 +2367,7 @@ applications:
       - browser/components/taskbartabs/metrics.yaml
       - browser/components/textrecognition/metrics.yaml
       - browser/components/urlbar/metrics.yaml
+      - browser/components/widgets/metrics.yaml
       - browser/extensions/search-detection/metrics.yaml
       - browser/modules/metrics.yaml
       - dom/media/platforms/wmf/metrics.yaml
