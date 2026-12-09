@@ -581,6 +581,9 @@ applications:
       pwmgr-origin-failure:
         expiration_policy:
           delete_after_days: 30
+      nimbus-targeting-context:
+        expiration_policy:
+          delete_after_days: 90
 
   - app_name: firefox_crashreporter
     canonical_app_name: Firefox Crash Reporter
