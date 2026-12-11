@@ -2033,7 +2033,7 @@ applications:
         app_id: ads.backend
     moz_pipeline_metadata_defaults:
       expiration_policy:
-        delete_after_days: 775
+        delete_after_days: 1200
 
   - app_name: thunderbird_desktop
     canonical_app_name: Thunderbird
