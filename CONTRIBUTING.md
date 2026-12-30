@@ -74,9 +74,10 @@ Things to bear in mind:
 
 As such, testing of works in progress should happen locally with a probe-scraper checkout (see the "dry run" instructions in the README) and/or evaluating test pings via the [Glean Debug Ping Viewer].
 Under no circumstances should you add a testing application to "see what happens".
-If you only want part of the history of a repository processed by probe-scraper, you can set a "start
-date" in `probe_scraper/scrapers/git_scraper.py` _before_ the first successful run of probe-scraper
-against it (i.e. the changes to `git_scraper.py` and `repositories.yaml` should land as a unit).
+To skip early commits, set `start_date` in `repositories.yaml` _before_ the first successful scrape.
+Use a quoted UTC date or timestamp, e.g. `start_date: "2020-09-21 13:35:00"`.
+A date alone means midnight UTC. Commits at or after that time are eligible unless explicitly excluded.
+Set it on an application or library, or override it for a specific channel or variant.
 
 To try and prevent incidents from occurring, changes to these files must go through people who have extensive
 experience debugging and reasoning about the schema generation portions of the data pipeline, documented in `.github/CODEOWNERS`.

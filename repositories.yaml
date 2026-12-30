@@ -4,6 +4,9 @@
 # where necessary.
 version: "2"
 
+# Only set start_date before the first successful scrape. Changing it later
+# can remove metrics from generated schemas and break the data pipeline.
+
 # See https://mozilla.github.io/probe-scraper/#tag/library
 libraries:
   - library_name: glean-core
@@ -247,6 +250,7 @@ libraries:
     variants:
       - v1_name: glean-js
         branch: main
+        start_date: "2020-09-21 13:35:00"
         dependency_name: glean-js
 
   - library_name: nimbus
@@ -421,6 +425,7 @@ applications:
     app_description: The desktop version of Firefox
     url: https://github.com/mozilla-firefox/firefox
     branch: main
+    start_date: "2020-07-29"
     notification_emails:
       - chutten@mozilla.com
     metrics_files:
@@ -764,6 +769,7 @@ applications:
     canonical_app_name: Firefox for Android
     url: https://github.com/mozilla-firefox/firefox
     branch: main
+    start_date: "2019-06-04"
     notification_emails:
       - aplacitelli@mozilla.com
     metrics_files:
@@ -1020,6 +1026,7 @@ applications:
     notification_emails:
       - aplacitelli@mozilla.com
     url: https://github.com/mozilla-mobile/reference-browser
+    start_date: "2019-04-01"
     prototype: true
     metrics_files:
       - app/metrics.yaml
@@ -1539,11 +1546,13 @@ applications:
         delete_after_days: 180
     channels:
       - v1_name: mozilla-vpn
+        start_date: "2021-05-25"
         app_id: mozillavpn
         app_channel: release
         additional_dependencies:
           - glean-core
       - v1_name: mozilla-vpn-android
+        start_date: "2021-05-25"
         app_id: org.mozilla.firefox.vpn
         app_channel: release
         description: Mozilla VPN (Android)
@@ -1980,6 +1989,7 @@ applications:
       add-on, and the Relay website. It also processes Mozilla account updates,
       emails, phone calls, and text messages.
     url: https://github.com/mozilla/fx-private-relay
+    start_date: "2024-05-09"
     notification_emails:
       - lcrouch@mozilla.com
       - jhermann@mozilla.com

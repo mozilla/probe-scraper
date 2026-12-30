@@ -15,6 +15,8 @@ import yaml
 from git import Head, Repo
 
 import probe_scraper.runner
+from probe_scraper.parsers.repositories import Repository
+from probe_scraper.scrapers.git_scraper import retrieve_files
 
 
 @pytest.fixture
@@ -59,6 +61,29 @@ def generate_repo(
         repo.index.commit(f"Commit {i}", commit_date=commit_date)
 
     return directory
+
+
+@pytest.mark.parametrize("start_date", ["2020-09-21", "2020-09-21 13:35:00"])
+def test_repository_start_date(test_dir: Path, start_date: str):
+    # One commit each before, at and after the cutoff.
+    repo_path = generate_repo(
+        test_dir,
+        "normal",
+        num_commits=3,
+        base_datetime=datetime.fromisoformat(start_date) - timedelta(seconds=1),
+    )
+    repo = Repository(
+        "example",
+        {
+            "url": str(repo_path),
+            "metrics_files": ["metrics.yaml"],
+            "start_date": start_date,
+        },
+    )
+    commits, _ = retrieve_files(repo, test_dir / "cache")
+    assert {commit.hash for commit in commits} == {
+        commit.hexsha for commit in Repo(repo_path).iter_commits(max_count=2)
+    }
 
 
 def test_single_commit(test_dir: Path):

@@ -278,6 +278,8 @@ components:
             $ref: "#/components/schemas/RepoUrl"
           branch:
             $ref: "#/components/schemas/RepoBranch"
+          start_date:
+            $ref: "#/components/schemas/RepoStartDate"
           tag_files:
             $ref: "#/components/schemas/TagFiles"
           metrics_files:
@@ -320,6 +322,8 @@ components:
             $ref: "#/components/schemas/RepoUrl"
           branch:
             $ref: "#/components/schemas/RepoBranch"
+          start_date:
+            $ref: "#/components/schemas/RepoStartDate"
           tag_files:
             $ref: "#/components/schemas/TagFiles"
           metrics_files:
@@ -381,6 +385,8 @@ components:
           $ref: "#/components/schemas/RepoUrl"
         branch:
           $ref: "#/components/schemas/RepoBranch"
+        start_date:
+          $ref: "#/components/schemas/RepoStartDate"
         tag_files:
           $ref: "#/components/schemas/TagFiles"
         metrics_files:
@@ -425,6 +431,8 @@ components:
                 $ref: "#/components/schemas/V1Name"
               app_channel:
                 $ref: "#/components/schemas/AppChannel"
+              start_date:
+                $ref: "#/components/schemas/RepoStartDate"
               description:
                 $ref: "#/components/schemas/Description"
               deprecated:
@@ -453,6 +461,8 @@ components:
           $ref: "#/components/schemas/NotificationEmails"
         url:
           $ref: "#/components/schemas/RepoUrl"
+        start_date:
+          $ref: "#/components/schemas/RepoStartDate"
         tag_files:
           $ref: "#/components/schemas/TagFiles"
         metrics_files:
@@ -497,6 +507,8 @@ components:
           $ref: "#/components/schemas/RepoUrl"
         branch:
           $ref: "#/components/schemas/RepoBranch"
+        start_date:
+          $ref: "#/components/schemas/RepoStartDate"
         tag_files:
           $ref: "#/components/schemas/TagFiles"
         metrics_files:
@@ -547,6 +559,8 @@ components:
           $ref: "#/components/schemas/DeprecatedBool"
         branch:
           $ref: "#/components/schemas/RepoBranch"
+        start_date:
+          $ref: "#/components/schemas/RepoStartDate"
         dependency_name:
           $ref: "#/components/schemas/DependencyName"
 
@@ -657,6 +671,14 @@ components:
         pattern: .+\.yaml$
         example: app/pings.yaml
 
+    RepoStartDate:
+      type: string
+      pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2}:[0-9]{2})?$"
+      description: |
+        Skip commits before this UTC date or timestamp. A date alone means midnight.
+        Quote the value in YAML. Only set this before the first successful scrape.
+      example: "2020-09-21 13:35:00"
+
     RepoBranch:
       type: string
       default: master
@@ -713,6 +735,8 @@ components:
             $ref: "#/components/schemas/DeprecatedBool"
           branch:
             $ref: "#/components/schemas/RepoBranch"
+          start_date:
+            $ref: "#/components/schemas/RepoStartDate"
           dependency_name:
             $ref: "#/components/schemas/DependencyName"
 

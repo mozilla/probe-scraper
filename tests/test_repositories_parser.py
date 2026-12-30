@@ -81,6 +81,39 @@ def test_repositories_parser_invalid_channel(parser, invalid_release_channel_fil
         parser.validate(invalid_release_channel_file)
 
 
+def test_start_date(parser):
+    data = {
+        "version": "2",
+        "applications": [
+            {
+                "app_name": "example",
+                "canonical_app_name": "Example",
+                "app_description": "Example app",
+                "url": "https://example.com/app",
+                "notification_emails": ["nobody@example.com"],
+                "start_date": "2020-09-21",
+                "channels": [
+                    {"v1_name": "example", "app_id": "example"},
+                    {
+                        "v1_name": "example-beta",
+                        "app_id": "example.beta",
+                        "start_date": "2020-09-21 13:35:00",
+                    },
+                ],
+            }
+        ],
+        "libraries": [],
+    }
+    repos = parser.parse(write_to_temp_file(data))
+    assert repos[0].start_date == "2020-09-21"
+    assert repos[1].start_date == "2020-09-21 13:35:00"
+
+    for invalid in ("yesterday", "2025-02-29", "2020-09-21 24:00:00"):
+        data["applications"][0]["start_date"] = invalid
+        with pytest.raises(jsonschema.exceptions.ValidationError):
+            parser.validate(write_to_temp_file(data))
+
+
 def test_repositories_class(parser, correct_repos_file):
     repos = parser.parse(correct_repos_file)
 

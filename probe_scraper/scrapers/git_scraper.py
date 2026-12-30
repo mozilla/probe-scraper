@@ -19,31 +19,6 @@ from probe_scraper.parsers.repositories import Repository
 
 GIT_HASH_PATTERN = re.compile("([A-Fa-f0-9]){40}")
 
-# WARNING!
-# Changing these dates can cause files that had metrics to
-# stop being scraped. When the probe-info-service
-# stops reporting those files, the schema-generator
-# will not add them to the schemas, resulting in a
-# schema-incompatible change that breaks the pipeline.
-FENIX_DATE = "2019-06-04 00:00:00"
-MIN_DATES = {
-    # Previous versions of the file were not schema-compatible
-    "glean": "2019-04-11 00:00:00",
-    "fenix": FENIX_DATE,
-    "fenix-nightly": FENIX_DATE,
-    "firefox-android-nightly": FENIX_DATE,
-    "firefox-android-beta": FENIX_DATE,
-    "firefox-android-release": FENIX_DATE,
-    "reference-browser": "2019-04-01 00:00:00",
-    "firefox-desktop": "2020-07-29 00:00:00",
-    "glean-js": "2020-09-21 13:35:00",
-    "mozilla-vpn": "2021-05-25 00:00:00",
-    "mozilla-vpn-android": "2021-05-25 00:00:00",
-    "rally-markup-fb-pixel-hunt": "2021-12-04 00:00:00",
-    "rally-citp-search-engine-usage": "2022-04-15 00:00:00",
-    "relay-backend": "2024-05-09 00:00:00",
-}
-
 # Some commits in projects might contain invalid metric files.
 # When we know these problems are fixed in later commits we can skip them.
 SKIP_COMMITS = {
@@ -393,8 +368,8 @@ def retrieve_files(
     repo_path = cache_dir / org_name / f"{repo_name}.git"
 
     min_date = None
-    if repo_info.name in MIN_DATES:
-        min_date = utc_timestamp(datetime.fromisoformat(MIN_DATES[repo_info.name]))
+    if repo_info.start_date is not None:
+        min_date = utc_timestamp(datetime.fromisoformat(repo_info.start_date))
 
     skip_commits = SKIP_COMMITS.get(repo_info.name, [])
 
@@ -494,7 +469,7 @@ def retrieve_files(
             deprecated=repo_info.deprecated,
             branch_head_hash=branch_head_hash,
         ):
-            if min_date and commit.timestamp < min_date:
+            if min_date is not None and commit.timestamp < min_date:
                 continue
             if commit.hash in skip_commits:
                 continue

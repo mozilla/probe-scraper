@@ -3,8 +3,10 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 import copy
+from datetime import datetime
 
 import yaml
+from jsonschema.exceptions import ValidationError
 
 from probe_scraper import model_validation
 
@@ -41,6 +43,7 @@ class Repository(object):
         self.name = name
         self.url = definition.get("url")
         self.branch = definition.get("branch", None)
+        self.start_date = definition.get("start_date")
         self.notification_emails = definition.get("notification_emails")
         self.app_id = definition.get("app_id")
         self.description = definition.get("description")
@@ -99,6 +102,15 @@ class RepositoriesParser(object):
     def validate(self, filename=None):
         data = self._get_repos(filename)
         model_validation.validate_as(data, "RepositoriesYamlV1")
+        # The schema checks the shape, but cannot rule out dates like February 30.
+        for name, definition in data.items():
+            if "start_date" in definition:
+                try:
+                    datetime.fromisoformat(definition["start_date"])
+                except ValueError as exc:
+                    raise ValidationError(
+                        f"Invalid start_date for {name}: {definition['start_date']}"
+                    ) from exc
 
     def parse(self, filename=None):
         """

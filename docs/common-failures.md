@@ -32,6 +32,5 @@ At some point later the file is fixed and correct.
 
 ### Solution
 
-Add a minimal date from which to start parsing the file in `MIN_DATES` in [`probe-scraper/probe_scraper/scrapers/git_scraper.py`][mindates].
-
-[mindates]: https://github.com/mozilla/probe-scraper/blob/1d23fcf4d041ea7fdf3e2c0c79252151f472ad0b/probe_scraper/scrapers/git_scraper.py#L29
+Before the first successful scrape, set [`start_date`](../CONTRIBUTING.md#dangerous-changes)
+in `repositories.yaml` to the UTC timestamp of the first valid commit.
