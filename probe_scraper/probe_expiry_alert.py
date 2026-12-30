@@ -224,7 +224,7 @@ def create_bug(
     accessible_see_also_bugs = []
     for bug_num in see_also_bugs:
         bug_response = requests.get(
-            BUGZILLA_BUG_URL + "/" + str(see_also_bugs[0]),
+            BUGZILLA_BUG_URL + "/" + str(bug_num),
             headers=bugzilla_request_header(api_key),
         )
         if bug_response.status_code == 401:
