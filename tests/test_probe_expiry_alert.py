@@ -570,3 +570,45 @@ def test_check_bugzilla_user_account_active(mock_get):
     mock_get.return_value = mock_response
 
     assert probe_expiry_alert.check_bugzilla_user_exists("test@test.com", "")
+
+
+@mock.patch("requests.post")
+@mock.patch("requests.get")
+def test_create_bug_checks_each_see_also_bug_individually(mock_get, mock_post):
+    post_response = mock.MagicMock()
+    post_response.json = mock.MagicMock(return_value={"id": 99})
+    mock_post.return_value = post_response
+
+    def fake_get(url, headers=None):
+        resp = mock.MagicMock()
+        if url.endswith("/101"):
+            resp.status_code = 200
+        elif url.endswith("/202"):
+            resp.status_code = 401
+        else:
+            resp.status_code = 404
+        return resp
+
+    mock_get.side_effect = fake_get
+
+    probes = [
+        ProbeDetails("p1", "prod", "comp", ["a@test.com"], 101),
+        ProbeDetails("p2", "prod", "comp", ["a@test.com"], 202),
+    ]
+    bug_id = probe_expiry_alert.create_bug(
+        probes,
+        "76",
+        probe_expiry_alert.BUG_WHITEBOARD_TAG,
+        probe_expiry_alert.BUG_SUMMARY_TEMPLATE,
+        probe_expiry_alert.BUG_DESCRIPTION_TEMPLATE,
+        "",
+    )
+
+    assert bug_id == 99
+    requested_urls = {call.args[0] for call in mock_get.call_args_list}
+    assert requested_urls == {
+        probe_expiry_alert.BUGZILLA_BUG_URL + "/101",
+        probe_expiry_alert.BUGZILLA_BUG_URL + "/202",
+    }
+    sent_see_also = mock_post.call_args[1]["json"]["see_also"]
+    assert sent_see_also == [101]
