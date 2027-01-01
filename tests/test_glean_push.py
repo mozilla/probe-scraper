@@ -127,3 +127,31 @@ def test_missing_metrics_file(test_dir: Path, repositories_file: Path):
         response = glean_push.main(request)
     assert response.status_code == 200
     assert response.data.decode() == "update is valid, but not published\n"
+
+
+def test_invalid_metrics_file_fails_push(monkeypatch):
+    data = {"url": "https://example.com/repo", "commit": "abc", "branch": "main"}
+    request = Mock(get_json=Mock(return_value=data))
+
+    def fake_main(**kwargs):
+        kwargs["email_file"].write_text(
+            yaml.dump(
+                [
+                    {
+                        "from": "probe-scraper@example.com",
+                        "to": "nobody@example.com",
+                        "subject": "Probe Scraper: Error on parsing metric or ping files",
+                        "body": "Error in processing commit abc\nErrors: [invalid data_sensitivity]",
+                    }
+                ]
+            )
+        )
+        return []
+
+    monkeypatch.setattr(glean_push.runner, "main", fake_main)
+    response = glean_push.main(request)
+    assert response.status_code == 400
+    assert (
+        response.data.decode()
+        == "Error: Error in processing commit abc\nErrors: [invalid data_sensitivity]\n"
+    )

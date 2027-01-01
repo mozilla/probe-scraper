@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 from unittest.mock import Mock
 
+import yaml
 from flask import Request, Response
 
 from . import runner
@@ -77,6 +78,20 @@ def main(request: Request) -> Response:
         except FileNotFoundError:
             pass  # no emails means no warnings or expiring metrics, which is good
         else:
+            email_entries = yaml.safe_load(emails) or []
+            error_messages = [
+                entry["body"]
+                for entry in email_entries
+                if entry.get("subject")
+                in (
+                    "Probe Scraper: Error on parsing metric or ping files",
+                    "Probe Scraper: Improper File",
+                )
+            ]
+            if error_messages:
+                return Response(
+                    "Error: " + "\n".join(error_messages).strip() + "\n", 400
+                )
             message += f"additional messages: {emails}\n"
         return Response(message, 200)
 
