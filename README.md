@@ -115,6 +115,8 @@ To render API documentation locally to `index.html`:
 make apidoc
 ```
 
+To debug the Glean push Cloud Function, including reading its logs and testing it locally, see [docs/debugging-glean-push.md](docs/debugging-glean-push.md).
+
 ### Developing using the container
 
 Run tests in container. This does not run tests that require a web connection:
