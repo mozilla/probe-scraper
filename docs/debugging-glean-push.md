@@ -26,14 +26,15 @@ and `branch` strings for the repository being checked.
 - `200`: the response says `update published for ...` or
   `update is valid, but not published`, followed by any warning emails in
   `additional messages: ...`.
-- `400`: the request is missing or has invalid fields, the configured metrics
-  file is missing, or metric and ping files contain parsing errors. The body
-  starts with `Error: ...`.
+- `400`: the request body is missing a required key (the message starts with
+  `request JSON missing key: ...`), `url`, `commit`, or `branch` is not a string
+  (`Error: ... must be a string`), or the configured metrics file is missing
+  (`Error: ...`).
+- `200` with parser warnings: errors found while parsing metric or ping files,
+  and improper files, are reported in the `additional messages: ...` part of
+  the response instead of failing the request.
 - `500`: the function is missing its `OUTPUT_BUCKET` configuration or another
   server-side error occurs.
-
-Invalid metric or ping files now return `400`, so they fail the caller's
-workflow instead of being reported only in the response body.
 
 ## Reading logs
 
@@ -59,9 +60,8 @@ pytest tests/test_glean_push.py
 
 The tests create temporary Git repositories and a temporary `repositories.yaml`
 file, so they do not publish data. To try the handler without cloud storage,
-call `glean_push.main` with a mock Flask request, or monkeypatch
-`glean_push.runner.main` in a test as shown in
-`tests/test_glean_push.py::test_invalid_metrics_file_fails_push`.
+call `glean_push.main` with a mock Flask request, as shown in
+`tests/test_glean_push.py::test_missing_metrics_file`.
 
 You can also run the module directly from the repository root:
 
